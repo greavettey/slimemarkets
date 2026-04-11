@@ -1,0 +1,349 @@
+# ---------------------------------------------------------
+# Slime Economy Market Configurations
+# Hot-reloadable via the /reload command
+# ---------------------------------------------------------
+
+CTEC:
+  name: "Carleton Tech"
+  sector: "TECH"
+  color: [233, 28, 36]
+  initialPrice: 150.00
+  volatility: 0.12
+  trend: 0.002
+  minPrice: 7.50
+  maxPrice: 2.50
+  avgVolume: 400000
+  volumeVariability: 2.2
+  meanReversionRange: 7.50
+  microNoise: 1.50
+  eventMultiplier: 2.2
+
+FISH:
+  name: "Oceanic Transport"
+  sector: "TRANSPORT"
+  color: [52, 152, 219]
+  initialPrice: 40.00
+  volatility: 0.08
+  trend: 0.0005
+  minPrice: 2.00
+  maxPrice: 0.80
+  avgVolume: 150000
+  volumeVariability: 1.5
+  meanReversionRange: 2.00
+  microNoise: 0.40
+  eventMultiplier: 1.5
+
+OBMA:
+  name: "Obama Care"
+  sector: "HEALTHCARE"
+  color: [150, 75, 0]
+  initialPrice: 80.00
+  volatility: 0.04
+  trend: 0.001
+  minPrice: 4.00
+  maxPrice: 1.20
+  avgVolume: 100000
+  volumeVariability: 1.3
+  meanReversionRange: 4.00
+  microNoise: 0.80
+  eventMultiplier: 1.3
+
+OCTR:
+  name: "OC Transpo"
+  sector: "TRANSPORT"
+  color: [238, 20, 41]
+  initialPrice: 27.00
+  volatility: 1.8
+  trend: -0.05
+  minPrice: 0.01
+  maxPrice: 1000.00
+  avgVolume: 200000
+  volumeVariability: 10.0
+  meanReversionRange: 1.35
+  microNoise: 0.27
+  eventMultiplier: 3.5
+
+RY:
+  name: "Royal Bank"
+  sector: "FINANCE"
+  color: [0, 93, 170]
+  initialPrice: 135.00
+  volatility: 0.015
+  trend: 0.0005
+  minPrice: 6.75
+  maxPrice: 2.70
+  avgVolume: 500000
+  volumeVariability: 1.2
+  meanReversionRange: 6.75
+  microNoise: 1.35
+  eventMultiplier: 1.1
+
+TD:
+  name: "TD Bank"
+  sector: "FINANCE"
+  color: [0, 138, 0]
+  initialPrice: 80.00
+  volatility: 0.025
+  trend: 0.0003
+  minPrice: 4.00
+  maxPrice: 1.60
+  avgVolume: 600000
+  volumeVariability: 1.5
+  meanReversionRange: 4.00
+  microNoise: 0.80
+  eventMultiplier: 1.4
+
+BNS:
+  name: "Scotiabank"
+  sector: "FINANCE"
+  color: [236, 17, 26]
+  initialPrice: 65.00
+  volatility: 0.035
+  trend: 0.0001
+  minPrice: 3.25
+  maxPrice: 1.30
+  avgVolume: 350000
+  volumeVariability: 1.8
+  meanReversionRange: 3.25
+  microNoise: 0.65
+  eventMultiplier: 1.8
+
+BMO:
+  name: "Bank of Montreal"
+  sector: "FINANCE"
+  color: [0, 121, 193]
+  initialPrice: 125.00
+  volatility: 0.018
+  trend: 0.0004
+  minPrice: 6.25
+  maxPrice: 2.50
+  avgVolume: 300000
+  volumeVariability: 1.2
+  meanReversionRange: 6.25
+  microNoise: 1.25
+  eventMultiplier: 1.2
+
+CM:
+  name: "CIBC"
+  sector: "FINANCE"
+  color: [196, 18, 48]
+  initialPrice: 65.00
+  volatility: 0.030
+  trend: 0.0002
+  minPrice: 3.25
+  maxPrice: 1.30
+  avgVolume: 250000
+  volumeVariability: 1.6
+  meanReversionRange: 3.25
+  microNoise: 0.65
+  eventMultiplier: 1.6
+
+XAU:
+  name: "Gold"
+  sector: "COMMODITIES"
+  color: [255, 215, 0]
+  initialPrice: 2300.00
+  volatility: 1.5
+  trend: 0.02
+  minPrice: 1500.00
+  maxPrice: 5000.00
+  avgVolume: 50000
+  volumeVariability: 0.1
+  meanReversionRange: 100.0
+  microNoise: 0.5
+  eventMultiplier: 0.8
+
+CL:
+  name: "Oil"
+  sector: "COMMODITIES"
+  color: [40, 30, 21]
+  initialPrice: 80.00
+  volatility: 0.35
+  trend: 0.00
+  minPrice: 10.00
+  maxPrice: 200.00
+  avgVolume: 200000
+  volumeVariability: 0.6
+  meanReversionRange: 25.0
+  microNoise: 0.1
+  eventMultiplier: 2.5
+
+ONN:
+  name: "Onions"
+  sector: "COMMODITIES"
+  color: [238, 237, 223]
+  initialPrice: 10.00
+  volatility: 0.25
+  trend: -0.05
+  minPrice: 0.01
+  maxPrice: 150.00
+  avgVolume: 10000
+  volumeVariability: 1.5
+  meanReversionRange: 0.0
+  microNoise: 0.2
+  eventMultiplier: 5.0
+
+BTC:
+  name: "Bitcoin"
+  sector: "CRYPTO"
+  color: [247, 147, 26]
+  initialPrice: 65000.00
+  volatility: 45.0
+  trend: 0.05
+  minPrice: 10000.00
+  maxPrice: 250000.00
+  avgVolume: 800000
+  volumeVariability: 0.3
+  meanReversionRange: 2000.0
+  microNoise: 15.0
+  eventMultiplier: 1.5
+
+JOON:
+  name: "JoonCoin"
+  sector: "CRYPTO"
+  color: [55, 0, 80]
+  initialPrice: 3500.00
+  volatility: 4.5
+  trend: 0.08
+  minPrice: 200.00
+  maxPrice: 30000.00
+  avgVolume: 1200000
+  volumeVariability: 0.7
+  meanReversionRange: 400.0
+  microNoise: 2.5
+  eventMultiplier: 2.2
+
+SHOP:
+  name: "Shopify"
+  sector: "TECH"
+  color: [149, 191, 71]
+  initialPrice: 100.00
+  volatility: 0.150
+  trend: 0.0050
+  minPrice: 5.00
+  maxPrice: 2.00
+  avgVolume: 800000
+  volumeVariability: 2.0
+  meanReversionRange: 5.00
+  microNoise: 2.00
+  eventMultiplier: 2.5
+
+ENB:
+  name: "Enbridge"
+  sector: "TRANSPORT"
+  color: [255, 184, 28]
+  initialPrice: 50.00
+  volatility: 0.020
+  trend: 0.0002
+  minPrice: 2.50
+  maxPrice: 1.00
+  avgVolume: 400000
+  volumeVariability: 1.1
+  meanReversionRange: 2.50
+  microNoise: 0.50
+  eventMultiplier: 1.4
+
+CNR:
+  name: "CN Rail"
+  sector: "TRANSPORT"
+  color: [218, 41, 28]
+  initialPrice: 175.00
+  volatility: 0.025
+  trend: 0.0004
+  minPrice: 8.75
+  maxPrice: 3.50
+  avgVolume: 200000
+  volumeVariability: 1.3
+  meanReversionRange: 8.75
+  microNoise: 1.75
+  eventMultiplier: 1.3
+
+RCI:
+  name: "Rogers Communications"
+  sector: "TECH"
+  color: [218, 41, 28]
+  initialPrice: 60.00
+  volatility: 0.030
+  trend: 0.0001
+  minPrice: 3.00
+  maxPrice: 1.20
+  avgVolume: 350000
+  volumeVariability: 1.4
+  meanReversionRange: 3.00
+  microNoise: 0.60
+  eventMultiplier: 1.4
+
+SU:
+  name: "Suncor Energy"
+  sector: "ENERGY"
+  color: [0, 7, 46]
+  initialPrice: 50.00
+  volatility: 0.080
+  trend: 0.0010
+  minPrice: 2.50
+  maxPrice: 1.00
+  avgVolume: 600000
+  volumeVariability: 1.7
+  meanReversionRange: 2.50
+  microNoise: 1.00
+  eventMultiplier: 1.7
+
+H:
+  name: "Hydro One Ltd."
+  sector: "ENERGY"
+  color: [0, 153, 68]
+  initialPrice: 40.00
+  volatility: 0.012
+  trend: 0.0003
+  minPrice: 2.00
+  maxPrice: 0.80
+  avgVolume: 150000
+  volumeVariability: 1.1
+  meanReversionRange: 2.00
+  microNoise: 0.40
+  eventMultiplier: 1.1
+
+CCO:
+  name: "Cameco Corporation"
+  sector: "ENERGY"
+  color: [242, 101, 34]
+  initialPrice: 60.00
+  volatility: 0.110
+  trend: 0.0015
+  minPrice: 3.00
+  maxPrice: 1.20
+  avgVolume: 300000
+  volumeVariability: 2.2
+  meanReversionRange: 3.00
+  microNoise: 1.20
+  eventMultiplier: 2.2
+
+TRP:
+  name: "TC Energy Corp"
+  sector: "ENERGY"
+  color: [179, 13, 46]
+  initialPrice: 55.00
+  volatility: 0.035
+  trend: 0.0004
+  minPrice: 2.75
+  maxPrice: 1.10
+  avgVolume: 400000
+  volumeVariability: 1.4
+  meanReversionRange: 2.75
+  microNoise: 0.55
+  eventMultiplier: 1.4
+
+RCMP:
+  name: "Royal Canadian Mounted Police"
+  sector: "TRANSPORT"
+  color: [227, 24, 55] # Official Mountie Red lol
+  initialPrice: 18.73
+  volatility: 0.02
+  trend: 0.001
+  minPrice: 2.25
+  maxPrice: 1867.00
+  avgVolume: 100000
+  volumeVariability: 0.85
+  meanReversionRange: 8.5
+  microNoise: 0.01
+  eventMultiplier: 3.5
