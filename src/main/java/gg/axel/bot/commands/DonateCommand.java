@@ -56,7 +56,7 @@ public class DonateCommand extends Command {
 		}
 		// 3. Handle Share Donations
 		else if ("stock".equals(sub)) {
-			int amount = event.getOption("amount").getAsInt();
+			long amount = event.getOption("amount").getAsLong();
 			String symbol = event.getOption("symbol").getAsString().toUpperCase();
 
 			if (amount <= 0) {
@@ -64,7 +64,7 @@ public class DonateCommand extends Command {
 				return;
 			}
 
-			int currentShares = db.getShares(donorId, symbol);
+			long currentShares = db.getShares(donorId, symbol);
 			if (currentShares < amount) {
 				event.reply(String.format("Insufficient shares. You only have **%d** shares of `%s`.", currentShares, symbol)).setEphemeral(true).queue();
 				return;
