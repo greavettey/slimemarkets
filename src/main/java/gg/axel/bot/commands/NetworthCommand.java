@@ -37,7 +37,7 @@ public class NetworthCommand extends Command {
 		User targetUser = userOption != null ? userOption.getAsUser() : event.getUser();
 		String discordId = targetUser.getId();
 
-		Map<String, Integer> portfolio = db.getPortfolio(discordId);
+		Map<String, Long> portfolio = db.getPortfolio(discordId);
 		double liquidBalance = db.getBalance(discordId);
 
 		StringBuilder holdingsList = new StringBuilder();
@@ -45,9 +45,9 @@ public class NetworthCommand extends Command {
 
 		double totalStockValue = 0;
 
-		for (Map.Entry<String, Integer> entry : portfolio.entrySet()) {
+		for (Map.Entry<String, Long> entry : portfolio.entrySet()) {
 			String symbol = entry.getKey();
-			int shares = entry.getValue();
+			long shares = entry.getValue();
 
 			if (marketManager.hasStock(symbol) && shares > 0) {
 				double currentPrice = marketManager.getPrice(symbol);
@@ -105,15 +105,15 @@ public class NetworthCommand extends Command {
 	 * @param portfolio A map of stock symbols to the number of shares owned.
 	 * @return A Color object representing the weighted average of the portfolio's assets.
 	 */
-	private Color calculatePortfolioColor(Map<String, Integer> portfolio) {
+	private Color calculatePortfolioColor(Map<String, Long> portfolio) {
 		if (portfolio.isEmpty()) return new Color(241, 196, 15);
 
 		long totalShares = 0;
-		float r = 0, g = 0, b = 0;
+		double r = 0, g = 0, b = 0;
 
-		for (Map.Entry<String, Integer> entry : portfolio.entrySet()) {
+		for (Map.Entry<String, Long> entry : portfolio.entrySet()) {
 			String symbol = entry.getKey();
-			int shares = entry.getValue();
+			long shares = entry.getValue();
 
 			if (marketManager.hasStock(symbol) && shares > 0) {
 				Color stockColor = marketManager.getStockColor(symbol);
@@ -140,12 +140,12 @@ public class NetworthCommand extends Command {
 	 * @param portfolio A map of stock symbols to the number of shares owned.
 	 * @return A byte array containing the PNG image data of the generated chart, or null if generation fails.
 	 */
-	private byte[] generateHoldingsChart(Map<String, Integer> portfolio) {
+	private byte[] generateHoldingsChart(Map<String, Long> portfolio) {
 		List<String> drawableSymbols = new ArrayList<>();
 		int minHistoryLength = Integer.MAX_VALUE;
 
 		// 1. Safely filter for symbols that actually have enough history to be graphed
-		for (Map.Entry<String, Integer> entry : portfolio.entrySet()) {
+		for (Map.Entry<String, Long> entry : portfolio.entrySet()) {
 			String symbol = entry.getKey();
 			if (entry.getValue() > 0 && marketManager.hasStock(symbol)) {
 				List<PricePoint> history = marketManager.getHistory(symbol);
@@ -183,7 +183,7 @@ public class NetworthCommand extends Command {
 		// 3. Determine bounds based on Holdings Value (Price * Shares)
 		for (String symbol : drawableSymbols) {
 			List<PricePoint> history = marketManager.getHistory(symbol);
-			int shares = portfolio.get(symbol);
+			long shares = portfolio.get(symbol);
 
 			for (int i = history.size() - minHistoryLength; i < history.size(); i++) {
 				double holdingValue = history.get(i).close() * shares;
@@ -221,7 +221,7 @@ public class NetworthCommand extends Command {
 
 		for (String symbol : drawableSymbols) {
 			List<PricePoint> history = marketManager.getHistory(symbol);
-			int shares = portfolio.get(symbol);
+			long shares = portfolio.get(symbol);
 
 			g2.setColor(marketManager.getStockColor(symbol));
 			g2.setStroke(new BasicStroke(2.0f));

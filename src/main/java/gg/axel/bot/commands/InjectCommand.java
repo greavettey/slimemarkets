@@ -32,7 +32,7 @@ public class InjectCommand extends Command {
 			event.reply(String.format("Injected **$%,.2f** into %s's account.", amount, target.getAsMention())).queue();
 		} else if ("shares".equals(sub)) {
 			String symbol = event.getOption("symbol").getAsString().toUpperCase();
-			int qty = event.getOption("quantity").getAsInt();
+			long qty = event.getOption("quantity").getAsLong();
 
 			if (!marketManager.hasStock(symbol)) {
 				event.reply("Invalid ticker symbol.").setEphemeral(true).queue();

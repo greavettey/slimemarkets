@@ -34,7 +34,7 @@ public class BuyCommand extends Command {
 	private void handleStockBuy(SlashCommandInteractionEvent event) {
 		String discordId = event.getUser().getId();
 		String symbol = event.getOption("symbol").getAsString().toUpperCase();
-		int quantity = event.getOption("quantity").getAsInt();
+		long quantity = event.getOption("quantity").getAsLong();
 
 		if (quantity <= 0) {
 			event.reply("You must buy at least 1 share.").setEphemeral(true).queue();
@@ -48,6 +48,10 @@ public class BuyCommand extends Command {
 
 		double price = marketManager.getPrice(symbol);
 		double totalCost = price * quantity;
+		if (!Double.isFinite(totalCost)) {
+			event.reply("That purchase is too large to price safely.").setEphemeral(true).queue();
+			return;
+		}
 		double balance = db.getBalance(discordId);
 
 		if (balance >= totalCost) {

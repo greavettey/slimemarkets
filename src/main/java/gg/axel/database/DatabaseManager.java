@@ -11,6 +11,7 @@ import java.util.Map;
  */
 public class DatabaseManager {
 	private static String URL;
+	private static final long MAX_PORTFOLIO_SHARES = Long.MAX_VALUE;
 
 	/**
 	 * Initializes the DatabaseManager with the specified database file path.
@@ -35,7 +36,7 @@ public class DatabaseManager {
 		String portfoliosTable = "CREATE TABLE IF NOT EXISTS portfolios (" +
 				"discord_id VARCHAR(50), " +
 				"symbol VARCHAR(10), " +
-				"shares INTEGER, " +
+				"quantity INTEGER, " +
 				"PRIMARY KEY (discord_id, symbol))";
 
 		String activeMarketsTable = "CREATE TABLE IF NOT EXISTS active_markets (" +
@@ -93,6 +94,18 @@ public class DatabaseManager {
 				alterStmt.execute("ALTER TABLE resolved_markets ADD COLUMN manifold_id VARCHAR(50)");
 			} catch (SQLException ignored) {
 				// Throws if the column already exists, which is perfectly fine
+			}
+
+			// BACKWARDS COMPATIBILITY PATCH: migrate legacy portfolios.shares -> portfolios.quantity
+			try (Statement alterStmt = conn.createStatement()) {
+				alterStmt.execute("ALTER TABLE portfolios ADD COLUMN quantity INTEGER");
+			} catch (SQLException ignored) {
+				// Throws if the column already exists, which is perfectly fine
+			}
+			try (Statement migrateStmt = conn.createStatement()) {
+				migrateStmt.execute("UPDATE portfolios SET quantity = shares WHERE quantity IS NULL");
+			} catch (SQLException ignored) {
+				// Throws if the legacy 'shares' column never existed
 			}
 
 			conn.commit();
@@ -322,13 +335,21 @@ public class DatabaseManager {
 		return leaders;
 	}
 
+	private long safeAddShares(long currentQuantity, long quantityToAdd) {
+		if (quantityToAdd <= 0) return currentQuantity;
+		if (currentQuantity >= MAX_PORTFOLIO_SHARES - quantityToAdd) {
+			return MAX_PORTFOLIO_SHARES;
+		}
+		return currentQuantity + quantityToAdd;
+	}
+
 	/**
 	 * Retrieves the specific quantity of a single stock owned by a user.
 	 * @param discordId ID of user to fetch shares for
 	 * @[param symbol Symbol to fetch shares of
 	 * @return Number of shares of symbol user has
 	 */
-	public int getShares(String discordId, String symbol) {
+	public long getShares(String discordId, String symbol) {
 		String sql = "SELECT quantity FROM portfolios WHERE discord_id = ? AND symbol = ?";
 		try (Connection conn = this.connect();
 			 PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -336,10 +357,10 @@ public class DatabaseManager {
 			pstmt.setString(2, symbol);
 			ResultSet rs = pstmt.executeQuery();
 			if (rs.next()) {
-				return rs.getInt("quantity");
+				return rs.getLong("quantity");
 			}
 		} catch (SQLException e) { e.printStackTrace(); }
-		return 0; // Return 0 if they don't own any
+		return 0L; // Return 0 if they don't own any
 	}
 
 	/**
@@ -348,17 +369,17 @@ public class DatabaseManager {
 	 * @param symbol Symbol to add shares of
 	 * @param quantityToAdd Number of shares to add
 	 */
-	public void buyShares(String discordId, String symbol, int quantityToAdd) {
-		int currentQuantity = getShares(discordId, symbol);
-		int newQuantity = currentQuantity + quantityToAdd;
+	public void buyShares(String discordId, String symbol, long quantityToAdd) {
+		long currentQuantity = getShares(discordId, symbol);
+		long newQuantity = safeAddShares(currentQuantity, quantityToAdd);
 
 		String sql = "INSERT INTO portfolios(discord_id, symbol, quantity) VALUES(?, ?, ?) " + "ON CONFLICT(discord_id, symbol) DO UPDATE SET quantity = ?";
 		try (Connection conn = this.connect();
 			 PreparedStatement pstmt = conn.prepareStatement(sql)) {
 			pstmt.setString(1, discordId);
 			pstmt.setString(2, symbol);
-			pstmt.setInt(3, newQuantity);
-			pstmt.setInt(4, newQuantity);
+			pstmt.setLong(3, newQuantity);
+			pstmt.setLong(4, newQuantity);
 			pstmt.executeUpdate();
 		} catch (SQLException e) { e.printStackTrace(); }
 	}
@@ -370,9 +391,9 @@ public class DatabaseManager {
 	 * @param symbol Symbol of shares to be removed
 	 * @param quantityToRemove Quantity of shares to be removed
 	 */
-	public void removeShares(String discordId, String symbol, int quantityToRemove) {
-		int currentQuantity = getShares(discordId, symbol);
-		int newQuantity = currentQuantity - quantityToRemove;
+	public void removeShares(String discordId, String symbol, long quantityToRemove) {
+		long currentQuantity = getShares(discordId, symbol);
+		long newQuantity = currentQuantity - quantityToRemove;
 
 		if (newQuantity <= 0) {
 			// Delete the row entirely so their portfolio isn't cluttered with "0 shares"
@@ -388,7 +409,7 @@ public class DatabaseManager {
 			String sql = "UPDATE portfolios SET quantity = ? WHERE discord_id = ? AND symbol = ?";
 			try (Connection conn = this.connect();
 				 PreparedStatement pstmt = conn.prepareStatement(sql)) {
-				pstmt.setInt(1, newQuantity);
+				pstmt.setLong(1, newQuantity);
 				pstmt.setString(2, discordId);
 				pstmt.setString(3, symbol);
 				pstmt.executeUpdate();
@@ -401,8 +422,8 @@ public class DatabaseManager {
 	 * @param discordId ID of user to get portfolio of
 	 * @return Map of users assets
 	 */
-	public Map<String, Integer> getPortfolio(String discordId) {
-		Map<String, Integer> portfolio = new HashMap<>();
+	public Map<String, Long> getPortfolio(String discordId) {
+		Map<String, Long> portfolio = new HashMap<>();
 		String sql = "SELECT symbol, quantity FROM portfolios WHERE discord_id = ?";
 
 		try (Connection conn = this.connect();
@@ -411,7 +432,7 @@ public class DatabaseManager {
 			ResultSet rs = pstmt.executeQuery();
 
 			while (rs.next()) {
-				portfolio.put(rs.getString("symbol"), rs.getInt("quantity"));
+				portfolio.put(rs.getString("symbol"), rs.getLong("quantity"));
 			}
 		} catch (SQLException e) { e.printStackTrace(); }
 
@@ -474,14 +495,17 @@ public class DatabaseManager {
 	 * @param symbol symbol to inject
 	 * @param quantity quantity of shares to inject
 	 */
-	public void injectShares(String discordId, String symbol, int quantity) {
-		String sql = "INSERT INTO portfolios(discord_id, symbol, quantity) VALUES(?,?,?) " + "ON CONFLICT(discord_id, symbol) DO UPDATE SET quantity = quantity + ?";
+	public void injectShares(String discordId, String symbol, long quantity) {
+		long currentQuantity = getShares(discordId, symbol);
+		long newQuantity = safeAddShares(currentQuantity, quantity);
+
+		String sql = "INSERT INTO portfolios(discord_id, symbol, quantity) VALUES(?,?,?) " + "ON CONFLICT(discord_id, symbol) DO UPDATE SET quantity = ?";
 		try (Connection conn = this.connect();
 			 PreparedStatement pstmt = conn.prepareStatement(sql)) {
 			pstmt.setString(1, discordId);
 			pstmt.setString(2, symbol);
-			pstmt.setInt(3, quantity);
-			pstmt.setInt(4, quantity);
+			pstmt.setLong(3, newQuantity);
+			pstmt.setLong(4, newQuantity);
 			pstmt.executeUpdate();
 		} catch (SQLException e) {
 			e.printStackTrace();

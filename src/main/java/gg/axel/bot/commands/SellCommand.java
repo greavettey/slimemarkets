@@ -33,14 +33,14 @@ public class SellCommand extends Command {
 	private void handleStockSell(SlashCommandInteractionEvent event) {
 		String discordId = event.getUser().getId();
 		String symbol = event.getOption("symbol").getAsString().toUpperCase();
-		int quantityToSell = event.getOption("quantity").getAsInt();
+		long quantityToSell = event.getOption("quantity").getAsLong();
 
 		if (quantityToSell <= 0) {
 			event.reply("You must sell at least 1 share.").setEphemeral(true).queue();
 			return;
 		}
 
-		int sharesOwned = db.getShares(discordId, symbol);
+		long sharesOwned = db.getShares(discordId, symbol);
 
 		if (sharesOwned >= quantityToSell) {
 			double price = marketManager.getPrice(symbol);
